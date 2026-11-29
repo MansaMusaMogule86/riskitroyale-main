@@ -1,0 +1,61 @@
+# Progress
+
+## 29 November 2026 · Local run and verification pass
+
+- Installed the frozen lockfile with pnpm 11.25.0 on Node 26 and ran the full check suite from a clean `node_modules`: typecheck, 15 unit and database tests, the production build and five fixture browser tests all passed.
+- Started the development server in fixture mode and requested every primary route (`/login`, `/command-center`, `/strategy/roadmap`, `/crm/creators`, `/settings/integrations`, `/agents`). Each returned 200 with seeded records.
+- Fixed a workspace-root inference defect. A `package-lock.json` in the parent folder made Turbopack select that folder as the application root, which watched unrelated projects and logged a warning on every build. `next.config.ts` now pins `turbopack.root` to the repository directory.
+- Added a local `.env.local` for fixture exploration. It is gitignored and holds the example values plus `ROYAL_LOCAL_DEMO=1`.
+- Recorded that fixture browser tests need `ROYAL_CHROMIUM_PATH` when the installed Playwright browser revision predates the pinned Playwright version. The suite passed against the installed Google Chrome.
+- Diagnosed a reported hydration mismatch. The server output is exactly `<html lang="en">` and `<body>`, so the reported `data-new-gr-c-s-check-loaded`, `data-gr-ext-installed` and `data-trendtrack-react-active` attributes are injected by browser extensions before hydration, not rendered by the application. `src/app/layout.tsx` now sets `suppressHydrationWarning` on `<html>` and `<body>`; both elements carry only static attributes, so no application output is discarded.
+- Fixed a real development defect found while reproducing it. `next dev` trusts `localhost` and its subdomains but not `127.0.0.1`, so browsing the app by IP broke the HMR socket and logged an error per page. `allowedDevOrigins` now lists `127.0.0.1`. A headless pass over six routes reported zero hydration errors and zero transport errors afterwards.
+- Re-verified after the changes: typecheck, production build, and five fixture browser tests all passed.
+
+## 29 November 2026 · Asia/Dubai
+
+### Discovery and foundation
+
+- Inspected the workspace, attachments, Node, pnpm, Docker and Chromium. The project brief was the only uploaded document.
+- Implemented authentication, privileged-user TOTP, workspace membership and isolation, persisted missions and tasks, operational approvals, audit history, and the responsive command center.
+- Added browser-local, labeled development fixtures. Production mode rejects access to the fixture workspace.
+- Seeded 14 provisional milestones, 17 deduplicated and unverified shortlist candidates, 33 section-level citations, and two pending source placeholders.
+
+### Strategy and initial registries
+
+- Added daily briefing, focus and capture, mission list, board, timeline, calendar and dependency views, Market Maze opportunity scoring and decision records, prospect search and internal notes, source library, AI workforce registry, and integration configuration requests.
+- Added startup and security documentation, a Docker development recipe and a GitHub Actions configuration.
+
+### Changed files
+
+- Application pages, shell and operations in `src/app`, `src/components`, `src/features`, `src/lib` and `src/server`.
+- Supabase configuration, `supabase/migrations/20261128223354_workspace_foundation.sql` and `supabase/seed.sql`.
+- Test cases and test runner configuration in `tests`, `playwright.config.ts` and `vitest.config.ts`.
+- Runtime and packaging in `package.json`, `pnpm-lock.yaml`, `scripts`, `Dockerfile` and `.github/workflows/checks.yml`.
+
+### Verification
+
+| Check | Result |
+| --- | --- |
+| `pnpm install --frozen-lockfile` | Passed against the resolved store |
+| `pnpm typecheck` and `pnpm build` | Passed |
+| `pnpm test` | 12 tests passed, including workspace isolation, MFA enforcement, permissions, dependency checks, approval gates and repeatable provenance seed |
+| PostgreSQL 17 migration and seed through `psql` | Passed |
+| `pnpm test:e2e` with Chromium | Four tests passed with fixtures, including mobile navigation and keyboard search |
+| Authenticated `pnpm test:e2e` with Chromium against local GoTrue, PostgREST and PostgreSQL | Four tests passed, including invalid credentials, cross-session writes, isolated read-only view and TOTP enrollment |
+| Production `pnpm start` smoke test | Private page redirected to login with no-store and noindex. Fixture mode was unavailable under production even with its environment flag set. |
+| Docker development image and command center smoke test | Passed with the environment registry CA mounted temporarily at build time |
+| Clean source bundle extraction | Frozen lockfile install, TypeScript and 12 test cases passed |
+
+### Pending
+
+- Reconcile the original PDFs, import page citations and review source conflicts. This remains a foundation acceptance dependency.
+- Configure a hosted Supabase project and production email delivery. Complete an email recovery run against that setup. No production deployment occurred.
+- Implement the AI execution gateway and document retrieval, durable workflow automation, expanded CRM and content operations, verified telemetry and financial reporting.
+- The complete Supabase CLI image exceeded available Docker storage during startup. Disposable local GoTrue, PostgREST and PostgreSQL passed the authenticated checks. The shared preview relay timed out. Browser automation verified the application locally.
+
+## 29 November 2026 · Channel setup and prospect outreach
+
+- Added provider setup steps and documentation links under Settings → Integrations. These instructions describe the credentials and permissions an adapter would use. The social and messaging adapters remain pending.
+- Added the Prospect CRM first-contact workflow. Marketing roles can enter a public destination, verification source and outreach basis, then save a draft. Founder or Head of Marketing approval unlocks a manual email or social profile handoff. The user can record contact and opt-outs.
+- Added the `prospect_outreach` migration, RLS and column grants, status auditing, duplicate-destination enforcement and revision checks. Updated the app, documentation and regression tests. No production migration or account connection was made.
+- Verified the production build, TypeScript, 15 unit and database tests, five fixture browser tests and five authenticated browser tests. Both migrations applied to the disposable PostgreSQL 17 stack. The authenticated outreach test saved and retrieved a draft and denied composer access before approval. The fixture browser test exercised approval, composer URL generation, contact recording and persistent opt-out. Parallel build verification exposed a generated-type include collision, which was fixed by restoring the default Next.js output layout.
