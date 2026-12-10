@@ -65,14 +65,12 @@ export type WorkspaceData = {
   current: Workspace;
   workspaces: Workspace[];
   email: string;
-  demo: boolean;
   entries: Entry[];
   prospects: Prospect[];
   outreach: OutreachRecord[];
   sources: Source[];
   integrations: Integration[];
   milestones: Milestone[];
-  error?: string;
 };
 
 export function hasPermission(role: Role, kind: Kind | "integration" | "prospect") {

@@ -1,5 +1,7 @@
 # Security
 
+> **Current status (10 December 2026):** sign-in was removed at the owner's request. The application has no authentication, no server actions and no database connection. Every visitor gets the labelled development fixtures, and edits stay in that visitor's browser. The Supabase migrations, seed and their tests remain in `supabase/` and `tests/integration/` as the schema for a future authenticated build; the removed application code is in git history before this change. Text below that describes sign-in, sessions, roles enforced by the database or server actions describes that earlier design, not the running app.
+
 Workspace pages verify Supabase claims and load membership before querying operational records. All public application tables enable RLS and explicitly grant necessary columns and operations. Workspace identity comes from membership. The database enforces MFA for privileged access to operational data. Profile and workspace names remain available to route a signed-in user to the MFA challenge.
 
 | Capability | Roles |

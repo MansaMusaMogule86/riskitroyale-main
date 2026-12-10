@@ -1,5 +1,13 @@
 # Progress
 
+## 10 December 2026 · Sign-in removed
+
+- Removed sign-in at the owner's request. Deleted the login, recovery, password update, MFA, access and auth callback routes, `src/proxy.ts`, all of `src/server` (server actions, Supabase clients, workspace loader), the live authentication browser test and the two Supabase packages.
+- The workspace layout now renders `developmentData()` for every visitor in every environment. `WorkspaceApp` stores edits in the browser only. `/` redirects to `/command-center` and `/login` returns 404.
+- Kept `supabase/migrations`, `supabase/seed.sql` and the PGlite integration tests as the dormant schema for a future authenticated build. Kept the noindex, frame-deny and related response headers.
+- Consequence to review: the fixture workspace, including the 17 unverified shortlist names from the brief, is readable by anyone with the deployment link once this branch is deployed.
+- Verified: typecheck, 15 unit and database tests, production build, five fixture browser tests, and a production `pnpm start` smoke test (`/` 307 to `/command-center`, `/command-center` and `/crm/creators` 200, `/login` 404). Run on Node 22, below the declared Node 24 engine.
+
 ## 10 December 2026 · Repository layout and status correction
 
 - Moved the application from the nested `riskitroyale-main/` folder to the repository root. GitHub only reads `.github/workflows` at the root, so the application checks workflow never ran from the nested path. No file contents changed in the move.

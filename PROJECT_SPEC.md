@@ -11,7 +11,7 @@ Royal Intelligence is the private Riskit Royale growth workspace. The project br
 - Weighted Market Maze opportunities, experiment design and decision records. Advancement past the approval gate requires leadership approval and compliance clearance.
 - CRM for the requested shortlist with provenance, filtering, notes, business contact verification references, outreach drafts, leadership approval and manual handoff.
 - Agent registry and detailed provider configuration requests with explicit pending status.
-- Private authentication with workspace membership, role permissions and TOTP for privileged roles.
+- Open access with no sign-in (owner decision, 10 December 2026). The app serves labelled development fixtures only. Private authentication with workspace membership, role permissions and TOTP was built and then removed; its database schema is retained for a future build.
 
 ## Data scope
 

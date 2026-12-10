@@ -1,5 +1,7 @@
 # Server contracts
 
+> **Current status (10 December 2026):** sign-in was removed at the owner's request. The application has no authentication, no server actions and no database connection. Every visitor gets the labelled development fixtures, and edits stay in that visitor's browser. The Supabase migrations, seed and their tests remain in `supabase/` and `tests/integration/` as the schema for a future authenticated build; the removed application code is in git history before this change. Text below that describes sign-in, sessions, roles enforced by the database or server actions describes that earlier design, not the running app.
+
 Mutation entry points are Next.js server actions. They validate the session, workspace membership, role, submitted values and database results. Mutations return a success result or safe, user-facing validation text. Workspace page queries filter by workspace and use a signed-in Supabase client. Supabase Data API RLS guards direct access independently.
 
 | Action | Input and result |

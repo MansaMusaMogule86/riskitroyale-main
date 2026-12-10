@@ -91,7 +91,6 @@ export function Dashboard({ data, entries, open, complete, create }: {
       <span className="date-chip"><CalendarDays size={14} /> <span>{today}</span></span>
       <button type="button" className="button executive-button" aria-pressed={executive} onClick={() => setExecutive(!executive)}><Layers3 size={15} /> {executive ? "Operations view" : "Executive view"}</button>
     </Topline>
-    {data.error && <div className="notice bad" role="alert">{data.error}</div>}
     <StrategicTarget />
     <MetricGrid />
     {!executive && <div className="main-panels">
@@ -152,6 +151,6 @@ export function IntelligencePanel({ data, path, entries, selected }: {
         <div><Plug size={15} /><span>AI gateway</span><Pill>Unconfigured</Pill></div>
       </div>
     </section>
-    {data.demo && <p className="side-foot">Development fixtures are enabled.</p>}
+    <p className="side-foot">Development fixtures are enabled.</p>
   </aside>;
 }

@@ -87,17 +87,17 @@ export function Integrations({ data, preferences, setPreference }: {
   const prefers = (provider: string) => Boolean(preferences.find(item => item.provider === provider)?.enabled);
   const filtered = providerCatalog.filter(item => item.slice(0, 2).join(" ").toLowerCase().includes(query.trim().toLowerCase()));
   const setup = active ? integrationSetup[active[0]] : undefined;
-  const status = (provider: string) => provider === "Supabase" && !data.demo ? "Connected" : "Not configured";
+  const status = "Not configured";
   return <><Topline eyebrow="System" title="Integrations" description="Review connection requirements and record which integrations the workspace wants to enable." />
     <div className="toolbar card"><label className="search-input"><Search size={17} /><input aria-label="Search integrations" placeholder="Search providers…" value={query} onChange={event => setQuery(event.target.value)} /></label></div>
     <div className="registry-grid">{filtered.map(([name, group, method, details], index) => <article className="card registry-card" key={name}>
-      <div className="registry-head"><span className="registry-icon"><Plug size={18} /></span><Status value={status(name)} /></div>
+      <div className="registry-head"><span className="registry-icon"><Plug size={18} /></span><Status value={status} /></div>
       <h2>{name}</h2><small>{group} · {method}</small><p>{details}</p>
       <button className="text-button" onClick={() => { setError(""); setActive(filtered[index]); }}>{prefers(name) ? "Configuration requested" : "View configuration"} <ChevronRight size={14} /></button>
     </article>)}</div>
     {!filtered.length && <Empty text="No providers match this search." />}
     {active && <Dialog title={active[0]} close={() => setActive(undefined)}>
-      <Status value={status(active[0])} /><div className="detail-list"><div><span>Authentication</span><strong>{active[2]}</strong></div>
+      <Status value={status} /><div className="detail-list"><div><span>Authentication</span><strong>{active[2]}</strong></div>
         <div><span>Intended capability</span><strong>{active[3]}</strong></div>
         <div><span>Last successful sync</span><strong>Unavailable</strong></div><div><span>API usage</span><strong>Unavailable</strong></div></div>
       {setup && <section className="integration-setup"><h3>Connection steps</h3>
@@ -163,7 +163,7 @@ export function Settings({ data, density, contrast, update }: {
 }) {
   return <><Topline eyebrow="System" title="Settings" description="Review workspace access, display preferences and implementation readiness." />
     <section className="card section-card"><div className="section-head"><div className="section-title"><ShieldCheck size={16} /><h2>Workspace and access</h2></div></div>
-      {[["Workspace", data.current.name], ["Role", data.current.role], ["Timezone", "Asia/Dubai"], ["Language", "English"], ["Mode", data.demo ? "Local development fixtures" : "Authenticated workspace"]].map(([key,value]) =>
+      {[["Workspace", data.current.name], ["Role", data.current.role], ["Timezone", "Asia/Dubai"], ["Language", "English"], ["Mode", "Development fixtures, stored in this browser"]].map(([key,value]) =>
         <div key={key} className="simple-row"><span>{key}</span><strong>{value}</strong></div>)}</section>
     <section className="card section-card"><div className="section-head"><h2>Display preferences</h2></div>
       <div className="simple-row"><label htmlFor="display-density">Density</label><select id="display-density" value={density} onChange={event => update("density", event.target.value)}><option>Comfortable</option><option>Compact</option></select></div>

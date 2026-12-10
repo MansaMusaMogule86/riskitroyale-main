@@ -1,5 +1,7 @@
 # Integrations
 
+> **Current status (10 December 2026):** sign-in was removed at the owner's request. The application has no authentication, no server actions and no database connection. Every visitor gets the labelled development fixtures, and edits stay in that visitor's browser. The Supabase migrations, seed and their tests remain in `supabase/` and `tests/integration/` as the schema for a future authenticated build; the removed application code is in git history before this change. Text below that describes sign-in, sessions, roles enforced by the database or server actions describes that earlier design, not the running app.
+
 Supabase is the implemented application adapter for Auth and workspace data. Configure it with `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. The browser-safe publishable key relies on RLS and signed-in user permissions. `ROYAL_APP_ORIGIN` identifies the trusted recovery callback origin.
 
 The application registry lists planned providers and their target capabilities. Storing a request has no side effect on a provider. Game telemetry, Telegram, Z.ai, other model providers, OAuth services, webhook processing and workflow automation are pending. Use authorized, restricted credentials and the official provider contract when implementing each adapter. Confirm real availability before marking a provider connected.

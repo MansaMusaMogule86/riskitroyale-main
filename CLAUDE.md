@@ -10,24 +10,21 @@ The repo rules and the Next.js version warning live in AGENTS.md, which is impor
 
 Node 24 and pnpm 11 (`pnpm install --frozen-lockfile`).
 
-- `pnpm dev`: runs the dev server through `scripts/dev.mjs`, which wraps `next dev`.
-- `ROYAL_LOCAL_DEMO=1 pnpm dev`: no Supabase needed. Fixture data, with edits kept in localStorage. This mode only works when `NODE_ENV=development`.
+- `pnpm dev`: runs the dev server through `scripts/dev.mjs`, which wraps `next dev`. No environment variables or Supabase are needed.
 - `pnpm typecheck` / `pnpm build`
 - `pnpm test`: Vitest runs `tests/unit` and `tests/integration`. To run one file or test: `pnpm test tests/unit/model.test.ts` or `pnpm test -t "name"`.
-- `pnpm test:e2e`: Playwright starts its own dev server on port 4301 in demo mode and runs only `tests/e2e/workspace.spec.ts`. With `ROYAL_E2E_LIVE=1` it uses port 4300 and real Supabase, and runs `*.live.spec.ts`. That mode needs the `ROYAL_E2E_*_EMAIL` and `ROYAL_E2E_PASSWORD` env vars and disposable accounts (see README). Install the browser first: `pnpm exec playwright install chromium`.
+- `pnpm test:e2e`: Playwright starts its own dev server on port 4301 and runs `tests/e2e/workspace.spec.ts`. Install the browser first: `pnpm exec playwright install chromium`, or set `ROYAL_CHROMIUM_PATH` to an installed Chromium.
 - `pnpm seed:generate`: regenerates `supabase/seed.sql` from `src/lib/catalog.ts`. Don't hand-edit the seed.
 
-CI (`.github/workflows/checks.yml`) runs typecheck → test → build → e2e (demo mode).
+CI (`.github/workflows/checks.yml`) runs typecheck → test → build → e2e.
 
 ## Architecture
 
-**Single client shell, catch-all route.** `src/app/(workspace)/layout.tsx` loads all workspace data on the server with `getWorkspaceData()` and renders the client component `WorkspaceApp`. `[[...path]]/page.tsx` only validates the path against `lib/navigation.ts` (pages and aliases) and the agent catalog, then returns `null`. `components/workspace-app.tsx` picks which feature view to render by switching on `usePathname()`. To add a page, add it to `navigation.ts` and to that switch.
+**Single client shell, catch-all route.** `src/app/(workspace)/layout.tsx` renders the client component `WorkspaceApp` with `developmentData()` from `lib/fixtures.ts`. `[[...path]]/page.tsx` only validates the path against `lib/navigation.ts` (pages and aliases) and the agent catalog, then returns `null`. `components/workspace-app.tsx` picks which feature view to render by switching on `usePathname()`. To add a page, add it to `navigation.ts` and to that switch.
 
-**Auth and data flow.** `src/proxy.ts` refreshes the Supabase session cookie on every request and sets `no-store`. In `server/db/workspace.ts`, `workspaceContext()` verifies claims, loads memberships, selects the workspace from the `royal_workspace` cookie, and redirects to `/login`, `/access` or `/mfa`. Privileged roles (`privilegedRoles` in `server/auth/config.ts`) require `aal2`. All queries go through the **user's** session client. No service role is used. Server actions in `server/actions.ts` and `server/outreach.ts` validate input with Zod and check `hasPermission(role, kind)` from `lib/model.ts`. They map Postgres error codes (42501, 23503, 23514) to user messages, then call `revalidatePath("/", "layout")`.
+**No sign-in, no backend.** Sign-in was removed on 10 December 2026 at the owner's request. There is no proxy, no server action and no Supabase client. `WorkspaceApp` keeps entries, prospect notes, outreach and integration preferences in localStorage under the `royal-fixtures-v1:` prefix and applies the same validation (`entrySchema`, `hasPermission`, `outreachChange`) in the browser. The fixture role is fixed in `lib/fixtures.ts`.
 
-**The database is the real authority.** RLS, column grants, composite workspace foreign keys, check constraints and audit triggers live in `supabase/migrations/`. The role checks in the app are only for UX, so make every permission change in SQL as well. SECURITY.md has the role → capability matrix.
-
-**Demo mode** short-circuits in three places: `getWorkspaceData()` returns `lib/fixtures.ts`, server actions refuse writes, and the client persists edits to localStorage.
+**The database schema is dormant.** RLS, column grants, composite workspace foreign keys, check constraints and audit triggers still live in `supabase/migrations/` and are tested, but nothing in the app connects to them. Restoring an authenticated build means bringing back `src/server`, `src/proxy.ts` and the login routes from git history. SECURITY.md has the role → capability matrix for that design.
 
 **Data model.** Missions, tasks, opportunities, decisions and notes are all rows in one `entries` table, told apart by `kind`. Each kind has its own status list (`stages` in `lib/model.ts`) and its own write permissions. Prospects, sources, milestones and citations are seeded from the catalog and are read-only in the app (no write grant). `prospect_outreach` holds drafts that go through an approval flow. The app never sends messages; contacting a prospect is a manual handoff.
 

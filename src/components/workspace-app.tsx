@@ -13,8 +13,6 @@ import { EntryEditor } from "./entry-editor";
 import { navigation, pages } from "@/lib/navigation";
 import { dubaiDay, entrySchema, hasPermission, type Entry, type EntryInput, type Integration, type Kind, type WorkspaceData } from "@/lib/model";
 import { blankOutreach, outreachChange, type OutreachCommand, type OutreachRecord } from "@/lib/outreach";
-import { updateOutreach } from "@/server/outreach";
-import { deleteEntry, saveEntry, saveIntegrationPreference, saveProspectNote, signOut, switchWorkspace } from "@/server/actions";
 import { Dashboard, IntelligencePanel } from "@/features/dashboard";
 import { ExecutionView, Records, Roadmap } from "@/features/execution";
 import { Alerts, Analytics, Copilot, Integrations, Prospects, Settings, Sources, Workforce } from "@/features/registry";
@@ -43,10 +41,10 @@ function usePreference<T>(key: string, initial: T, enabled = true) {
 export function WorkspaceApp({ initial, children }: { initial: WorkspaceData; children: React.ReactNode }) {
   const router = useRouter();
   const path = usePathname();
-  const [demoEntries, setDemoEntries] = usePreference(demoPrefix + "entries", initial.entries, initial.demo);
-  const [demoProspects, setDemoProspects] = usePreference(demoPrefix + "prospects", initial.prospects, initial.demo);
-  const [demoOutreach, setDemoOutreach] = usePreference(demoPrefix + "outreach", initial.outreach, initial.demo);
-  const [demoIntegrations, setDemoIntegrations] = usePreference(demoPrefix + "integrations", initial.integrations, initial.demo);
+  const [entries, setEntries] = usePreference(demoPrefix + "entries", initial.entries);
+  const [prospects, setProspects] = usePreference(demoPrefix + "prospects", initial.prospects);
+  const [outreach, setOutreach] = usePreference(demoPrefix + "outreach", initial.outreach);
+  const [integrations, setIntegrations] = usePreference(demoPrefix + "integrations", initial.integrations);
   const [density, setDensity] = usePreference("royal-density", "Comfortable");
   const [contrast, setContrast] = usePreference("royal-contrast", false);
   const [collapsed, setCollapsed] = usePreference("royal-nav-collapsed", false);
@@ -57,10 +55,6 @@ export function WorkspaceApp({ initial, children }: { initial: WorkspaceData; ch
   const [query, setQuery] = useState("");
   const [editor, setEditor] = useState<{ kind: Kind; record?: Entry }>();
   const [message, setMessage] = useState<{ text: string; error?: boolean }>();
-  const entries = initial.demo ? demoEntries : initial.entries;
-  const prospects = initial.demo ? demoProspects : initial.prospects;
-  const integrations = initial.demo ? demoIntegrations : initial.integrations;
-  const outreach = initial.demo ? demoOutreach : initial.outreach;
   const data = { ...initial, prospects, outreach };
   const writable = (kind: Kind) => hasPermission(data.current.role, kind);
   const create = (kind: Kind) => setEditor({ kind });
@@ -92,50 +86,36 @@ export function WorkspaceApp({ initial, children }: { initial: WorkspaceData; ch
   async function persist(input: EntryInput, id?: string) {
     const validation = entrySchema.safeParse(input);
     if (!validation.success) return { error: validation.error.issues[0].message };
-    if (!initial.demo) {
-      const result = await saveEntry(validation.data, id);
-      if (result.error) return result;
-    } else {
-      const ids = new Set(id ? [id] : []);
-      let dependency = input.dependency_id;
-      while (dependency) {
-        if (ids.has(dependency)) return { error: "A dependency cycle is not allowed." };
-        ids.add(dependency);
-        dependency = entries.find(item => item.id === dependency)?.dependency_id ?? "";
-      }
-      const now = new Date().toISOString();
-      const base = entries.find(item => item.id === id);
-      const record = { ...validation.data, id: id ?? crypto.randomUUID(), created_at: base?.created_at ?? now, updated_at: now };
-      setDemoEntries(base ? entries.map(item => item.id === id ? record : item) : [record, ...entries]);
+    const ids = new Set(id ? [id] : []);
+    let dependency = input.dependency_id;
+    while (dependency) {
+      if (ids.has(dependency)) return { error: "A dependency cycle is not allowed." };
+      ids.add(dependency);
+      dependency = entries.find(item => item.id === dependency)?.dependency_id ?? "";
     }
+    const now = new Date().toISOString();
+    const base = entries.find(item => item.id === id);
+    const record = { ...validation.data, id: id ?? crypto.randomUUID(), created_at: base?.created_at ?? now, updated_at: now };
+    setEntries(base ? entries.map(item => item.id === id ? record : item) : [record, ...entries]);
     setMessage({ text: id ? "Record updated." : "Record created." });
     return {};
   }
 
   async function remove(id: string) {
-    if (!initial.demo) {
-      const result = await deleteEntry(id);
-      if (result.error) return result;
-    } else {
-      if (entries.some(item => item.mission_id === id || item.dependency_id === id))
-        return { error: "Remove linked records or dependencies before deleting this record." };
-      setDemoEntries(entries.filter(item => item.id !== id));
-    }
+    if (entries.some(item => item.mission_id === id || item.dependency_id === id))
+      return { error: "Remove linked records or dependencies before deleting this record." };
+    setEntries(entries.filter(item => item.id !== id));
     setMessage({ text: "Record deleted." });
     return {};
   }
 
   async function changeNote(key: string, note: string) {
-    if (!initial.demo) {
-      const result = await saveProspectNote(key, note);
-      if (result.error) return result;
-    } else setDemoProspects(prospects.map(item => item.key === key ? { ...item, notes: note } : item));
+    setProspects(prospects.map(item => item.key === key ? { ...item, notes: note } : item));
     setMessage({ text: "Prospect note saved." });
     return {};
   }
 
   async function changeOutreach(key: string, command: OutreachCommand, revision: number) {
-    if (!initial.demo) return updateOutreach(initial.current.id, key, command, revision);
     const existing = outreach.find(item => item.key === key);
     if (revision !== (existing?.revision ?? 0)) return { error: "Close the prospect and reopen the latest draft." };
     const changes = outreachChange(command, existing?.status, initial.current.role);
@@ -145,15 +125,12 @@ export function WorkspaceApp({ initial, children }: { initial: WorkspaceData; ch
       item.destination.toLowerCase() === record.destination.toLowerCase())) {
       return { error: "This destination is already in use by another prospect in this workspace." };
     }
-    setDemoOutreach([...outreach.filter(item => item.key !== key), record]);
+    setOutreach([...outreach.filter(item => item.key !== key), record]);
     return { record };
   }
 
   async function setIntegration(provider: string, enabled: boolean) {
-    if (!initial.demo) {
-      const result = await saveIntegrationPreference(provider, enabled);
-      if (result.error) return result;
-    } else setDemoIntegrations([...integrations.filter(item => item.provider !== provider), { provider, enabled, updated_at: new Date().toISOString() }]);
+    setIntegrations([...integrations.filter(item => item.provider !== provider), { provider, enabled, updated_at: new Date().toISOString() }]);
     setMessage({ text: "Configuration preference saved." });
     return {};
   }
@@ -197,8 +174,8 @@ export function WorkspaceApp({ initial, children }: { initial: WorkspaceData; ch
       <div className="sidebar-brand"><Link href="/command-center" onClick={() => setMobileNav(false)} aria-label="Royal Intelligence home"><Brand /></Link>
         <button type="button" className="icon-button mobile-close" aria-label="Close navigation" onClick={() => setMobileNav(false)}><X size={18} /></button></div>
       <details className="workspace-select"><summary><span className="workspace-icon"><Crown size={15} /></span><span className="workspace-copy"><strong>{data.current.name}</strong><small>Growth workspace</small></span><ChevronDown size={14} className="workspace-chevron" /></summary>
-        <div className="menu-popover workspace-options">{data.workspaces.map(workspace => <form action={switchWorkspace.bind(null, workspace.id)} key={workspace.id}>
-          <button type="submit" className="menu-item" disabled={workspace.id === data.current.id}>{workspace.name} <small>{workspace.role}</small></button></form>)}</div></details>
+        <div className="menu-popover workspace-options">{data.workspaces.map(workspace =>
+          <button type="button" className="menu-item" disabled key={workspace.id}>{workspace.name} <small>{workspace.role}</small></button>)}</div></details>
       <nav aria-label="Main navigation" className="navigation">{navigation.map(item => <div key={item.label} className="nav-group">
         <div className="nav-label">{item.label}</div>{item.items.map(({ path: href, label, icon: Icon }) => {
           const active = path === href || (href === "/agents" && path.startsWith("/agents/"));
@@ -206,7 +183,7 @@ export function WorkspaceApp({ initial, children }: { initial: WorkspaceData; ch
             title={label} aria-current={active ? "page" : undefined}><Icon size={17} strokeWidth={1.65} /><span>{label}</span></Link>;
         })}</div>)}</nav>
       <div className="sidebar-bottom"><Link href="/ai-copilot" title="AI Copilot" className="copilot-link"><Sparkles size={16} /><span>AI Copilot</span><ChevronRight size={14} className="end" /></Link>
-        <div className="sidebar-mode"><span className="sidebar-mode-dot" /><span>{data.demo ? "Development workspace" : "Private workspace"}</span></div></div>
+        <div className="sidebar-mode"><span className="sidebar-mode-dot" /><span>Development workspace</span></div></div>
     </aside>
     <header className="header">
       <button type="button" className="icon-button sidebar-toggle" title={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} onClick={() => setCollapsed(!collapsed)}>
@@ -221,15 +198,12 @@ export function WorkspaceApp({ initial, children }: { initial: WorkspaceData; ch
           if (window.matchMedia("(max-width: 1140px)").matches) setMobileInsights(!mobileInsights);
           else setInsights(!insights);
         }}><PanelRight size={18} /></button>
-        <details className="profile"><summary aria-label="Profile menu" title="Profile menu"><span>{data.demo ? "RR" : data.email.slice(0, 2).toUpperCase()}</span></summary>
+        <details className="profile"><summary aria-label="Profile menu" title="Profile menu"><span>RR</span></summary>
           <div className="menu-popover profile-menu"><strong>{data.email}</strong><small>{data.current.role}</small>
-            <Link href="/settings" className="menu-item"><Settings2 size={15} /> Settings</Link>
-            {data.demo ? <Link href="/login" className="menu-item">Authentication screen</Link> :
-              <form action={signOut}><button className="menu-item">Sign out</button></form>}</div></details>
+            <Link href="/settings" className="menu-item"><Settings2 size={15} /> Settings</Link></div></details>
       </div>
     </header>
     <main className="main-content" id="main" tabIndex={-1}>
-      {data.error && path !== "/command-center" && <div className="notice bad" role="alert">{data.error}</div>}
       {display ?? children}
       <footer className="main-footer"><span>Riskit Royale Growth OS</span><span>Asia/Dubai · {dubaiDay()}</span></footer>
     </main>

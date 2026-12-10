@@ -25,7 +25,7 @@ const entries = [...missions,
 ];
 
 export function developmentData(): WorkspaceData {
-  return { current: demoWorkspace, workspaces: [demoWorkspace], email: "Operator", demo: true,
+  return { current: demoWorkspace, workspaces: [demoWorkspace], email: "Operator",
     entries, prospects: initialProspects, outreach: [], sources: sourceCatalog, integrations: [],
     milestones: sprint.map((title, index) => ({ id: title, horizon: 14, day: index + 1, title, verification: "Provisional" })) };
 }

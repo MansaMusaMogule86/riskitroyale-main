@@ -1,9 +1,9 @@
 import { WorkspaceApp } from "@/components/workspace-app";
-import { getWorkspaceData } from "@/server/db/workspace";
+import { developmentData } from "@/lib/fixtures";
 
+// Fixture dates are relative to today, so render per request.
 export const dynamic = "force-dynamic";
 
-export default async function WorkspaceLayout({ children }: { children: React.ReactNode }) {
-  const data = await getWorkspaceData();
-  return <WorkspaceApp key={data.current.id} initial={data}>{children}</WorkspaceApp>;
+export default function WorkspaceLayout({ children }: { children: React.ReactNode }) {
+  return <WorkspaceApp initial={developmentData()}>{children}</WorkspaceApp>;
 }
