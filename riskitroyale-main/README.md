@@ -4,7 +4,7 @@ Riskit Royale’s growth operations application, currently an open demonstration
 
 ## Run the application locally
 
-Use Node 24 and pnpm 11.
+Use Node 24 and pnpm 11. The application lives in the `riskitroyale-main/` folder of the repository; run every command from there. Vercel builds from that folder (Root Directory setting).
 
 ```sh
 pnpm install --frozen-lockfile
