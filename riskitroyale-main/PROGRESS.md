@@ -1,5 +1,11 @@
 # Progress
 
+## 10 December 2026 · Application moved back under `riskitroyale-main/`
+
+- Every Vercel deployment has failed since the application moved to the repository root; the last successful one was the nested layout. The Vercel project's Root Directory setting, which is not editable from the repository, most likely still points at `riskitroyale-main`. The build logs were not readable from here, so this cause is inferred.
+- Moved the application back into `riskitroyale-main/` with no content changes. `.github/workflows` stays at the repository root and now runs every step inside that folder, so CI is still picked up by GitHub.
+- Run all commands from `riskitroyale-main/`.
+
 ## 10 December 2026 · Launch Sprint board
 
 - Added `/strategy/sprint` (Growth navigation). The 14 rows are transcribed from the Execution Appendix, pages A2 and A3: day, owner, target, asset, call to action, planned external cost and review signal. Each table cites its page and quotes the page's closing rule.
