@@ -1,5 +1,11 @@
 # Progress
 
+## 10 December 2026 · Application returned to the repository root
+
+- At the owner's request the application is at the repository root again and the `riskitroyale-main/` folder is gone. No file contents changed apart from the workflow and README path notes.
+- The earlier deployment failures were caused by a paused Supabase project attached to the Vercel project, not by the folder layout. The Vercel Root Directory setting must be empty for this layout.
+- The "check" workflow still shows a failure on every commit because GitHub does not start jobs while the account has a billing lock; the checks pass locally.
+
 ## 10 December 2026 · Game round intake and live gate numbers
 
 - Added `POST /api/game/rounds`: the game backend sends finished rounds (`event_id`, `player_id`, `room_id`, `captain_code`, `finished_at`), one or up to 500 per call, with `Authorization: Bearer <GAME_INGEST_SECRET>`. A repeated `event_id` is ignored. Returns 503 until `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and `GAME_INGEST_SECRET` are set.
