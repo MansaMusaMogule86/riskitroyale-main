@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CalendarDays, CircleCheck, CircleDollarSign, Flag, Info, RotateCcw, ShieldCheck, Users } from "lucide-react";
 import { Dialog } from "@/components/dialog";
 import { dateLabel, dubaiDay } from "@/lib/model";
@@ -8,6 +8,7 @@ import {
   blankLog, captainResult, gateRate, gateRooms, gateVerdict, pilotCap, sampleSprint, sprintDate, sprintDayNumber,
   sprintPlan, sprintStatuses, sprintTotals, type Captain, type DayLog, type SprintRow, type SprintState, type SprintStatus,
 } from "@/lib/sprint";
+import { liveGateVerdict, type GateFeed } from "@/lib/game-rounds";
 import { Pill, Status, Topline } from "./dashboard";
 
 const money = (value: number) => "$" + value.toLocaleString("en-US");
@@ -19,7 +20,15 @@ export function SprintBoard({ sprint, change }: { sprint: SprintState; change: (
   const today = dubaiDay();
   const day = sprintDayNumber(sprint.start, today);
   const totals = sprintTotals(sprint);
-  const gate = gateVerdict(sprint.captains, day);
+  const [feed, setFeed] = useState<GateFeed | null>(null);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/game/gate").then(response => response.json()).then((data: GateFeed) => { if (active) setFeed(data); }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
+  const live = !!feed?.connected && feed.rounds > 0;
+  const captains = live ? feed.captains : sprint.captains;
+  const gate = live ? liveGateVerdict(feed.captains) : gateVerdict(sprint.captains, day);
   const gateTone = gate.verdict === "Go" ? "green" : gate.verdict === "No-go" ? "red" : "gold";
   const log = (row: SprintRow) => sprint.days[row.day] ?? blankLog;
   const setLog = (row: SprintRow, patch: Partial<DayLog>) =>
@@ -61,7 +70,9 @@ export function SprintBoard({ sprint, change }: { sprint: SprintState; change: (
         onChange={event => event.target.value && change({ ...sprint, start: event.target.value })} /></label>
       <button type="button" className="button ghost" onClick={() => change(sampleSprint(today))}><RotateCcw size={14} />Reset sample</button>
     </Topline>
-    <div className="notice"><Info size={15} />Plan rows are quoted from the Execution Appendix, pages A2 and A3. Results, spend and captain numbers are editable sample data, stored in this browser.</div>
+    <div className="notice"><Info size={15} />Plan rows are quoted from the Execution Appendix, pages A2 and A3. {live
+      ? `Captain numbers are live from the game: ${feed.rounds.toLocaleString("en-US")} finished rounds, latest ${feed.lastFinished ? new Date(feed.lastFinished).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }) + " UTC" : "unknown"}. Results and spend are entered by hand and stored in this browser.`
+      : "Results, spend and captain numbers are editable sample data, stored in this browser."}</div>
 
     <div className="metrics-grid">
       <article className="metric card"><div className="metric-title"><CalendarDays size={16} />Sprint day</div>
@@ -85,27 +96,27 @@ export function SprintBoard({ sprint, change }: { sprint: SprintState; change: (
     })}</ol>
 
     <section className="card section-card">
-      <div className="section-head"><div className="section-title"><Users size={17} /><h2>Day-14 gate</h2></div><Pill tone={gateTone}><span className="pill-dot" />{gate.verdict}</Pill></div>
+      <div className="section-head"><div className="section-title"><Users size={17} /><h2>Day-14 gate</h2></div><span className="pill-group"><Pill tone={live ? "green" : ""}>{live ? "Live game data" : feed?.connected ? "Connected, no rounds yet" : "Game data not connected"}</Pill><Pill tone={gateTone}><span className="pill-dot" />{gate.verdict}</Pill></span></div>
       <p className="sprint-quote">“Paid only starts if two captains each hold a room twice with ≥20% D7 return. Otherwise we fix the room, not the budget.” <span>Execution Appendix, page A3</span></p>
-      <div className="captain-grid">{sprint.captains.map((captain, index) => {
+      <div className="captain-grid">{captains.map((captain, index) => {
         const result = captainResult(captain);
         const percent = result.rate === null ? 0 : Math.min(100, result.rate * 100);
         return <div className="captain-card" key={index}>
-          <div className="captain-head"><input aria-label={`Captain ${index + 1} name`} value={captain.name} maxLength={60}
+          <div className="captain-head"><input readOnly={live} aria-label={`Captain ${index + 1} name`} value={captain.name} maxLength={60}
             onChange={event => setCaptain(index, { name: event.target.value })} />
             <Pill tone={result.pass ? "green" : ""}>{result.pass ? "Meets gate" : "Not yet"}</Pill></div>
-          <input className="captain-community" aria-label={`Captain ${index + 1} community`} value={captain.community} maxLength={80}
-            onChange={event => setCaptain(index, { community: event.target.value })} />
+          {live ? <p className="captain-community">Captain code from the game · returners are finishers back on a different day within 7 days (A11)</p> : <input className="captain-community" aria-label={`Captain ${index + 1} community`} value={captain.community} maxLength={80}
+            onChange={event => setCaptain(index, { community: event.target.value })} />}
           <div className="captain-rate"><strong>{result.rate === null ? "—" : (result.rate * 100).toFixed(1) + "%"}</strong><span>D7 return</span></div>
           <div className="rate-bar" role="img" aria-label={`D7 return ${percent.toFixed(1)} percent against a ${gateRate * 100} percent gate`}>
             <i className={result.returns ? "pass" : ""} style={{ width: `${Math.min(100, percent * 2.5)}%` }} /><b style={{ left: `${gateRate * 250}%` }} /></div>
           <div className="rate-scale"><span>0%</span><span style={{ left: `${gateRate * 250}%` }}>{gateRate * 100}% gate</span><span>40%</span></div>
           <div className="captain-fields">
-            <label>Rooms held<input type="number" min={0} value={captain.rooms} onChange={event => setCaptain(index, { rooms: count(event.target.value) })} />
+            <label>Rooms held<input readOnly={live} type="number" min={0} value={captain.rooms} onChange={event => setCaptain(index, { rooms: count(event.target.value) })} />
               <small className={result.rooms ? "ok" : ""}>needs {gateRooms}</small></label>
-            <label>Finishers<input type="number" min={0} value={captain.finishers} onChange={event => setCaptain(index, { finishers: count(event.target.value) })} />
+            <label>Finishers<input readOnly={live} type="number" min={0} value={captain.finishers} onChange={event => setCaptain(index, { finishers: count(event.target.value) })} />
               <small>confirmed</small></label>
-            <label>Back by day 7<input type="number" min={0} value={captain.returners}
+            <label>Back by day 7<input readOnly={live} type="number" min={0} value={captain.returners}
               onChange={event => setCaptain(index, { returners: Math.min(count(event.target.value), captain.finishers) })} />
               <small>of finishers</small></label>
           </div>

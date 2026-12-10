@@ -1,5 +1,15 @@
 # Progress
 
+## 10 December 2026 · Game round intake and live gate numbers
+
+- Added `POST /api/game/rounds`: the game backend sends finished rounds (`event_id`, `player_id`, `room_id`, `captain_code`, `finished_at`), one or up to 500 per call, with `Authorization: Bearer <GAME_INGEST_SECRET>`. A repeated `event_id` is ignored. Returns 503 until `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and `GAME_INGEST_SECRET` are set.
+- Added migration `20261210070000_game_rounds.sql` (table `game_rounds`, RLS on, no client-role access). It has not been applied to any hosted database.
+- Added `GET /api/game/gate`: per-captain rooms held, unique finishers and D7 returners, using the Appendix A11 definition ("returning on a different day within 7 days", deduplicated, UTC days). It returns counts only. It is unauthenticated, like the rest of the build.
+- The Launch Sprint gate shows these numbers read-only when rounds exist, and falls back to the editable sample captains otherwise. Spend and per-day results remain manual.
+- `scripts/send-test-rounds.mjs` imitates the game with `test-` prefixed rounds.
+- Not done: no real game is connected, the captain-code attribution in the game is unconfirmed, and the Command Center "Game data disconnected" notices are still static fixtures.
+- Verified: typecheck, 25 unit and database tests, production build, six fixture browser tests, and a local end-to-end run against a stand-in for the Supabase REST interface (401 without the secret, 85 test rounds accepted, a repeat send ignored, live numbers rendered). Not verified against a hosted Supabase project.
+
 ## 10 December 2026 · Application moved back under `riskitroyale-main/`
 
 - Every Vercel deployment has failed since the application moved to the repository root; the last successful one was the nested layout. The Vercel project's Root Directory setting, which is not editable from the repository, most likely still points at `riskitroyale-main`. The build logs were not readable from here, so this cause is inferred.

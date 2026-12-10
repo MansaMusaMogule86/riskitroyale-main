@@ -17,3 +17,10 @@ Mutation entry points are Next.js server actions. They validate the session, wor
 | enrollMfa and verifyMfa | Supabase TOTP enroll and challenge. The one-time enrollment secret is rendered to the signed-in account. |
 
 The auth callback accepts a Supabase PKCE code and redirects to the fixed trusted application origin. Game events, workflows, AI tools and external provider synchronization have no production endpoint in this version.
+
+
+## Game round intake (added 10 December 2026)
+
+`POST /api/game/rounds` with `Authorization: Bearer <GAME_INGEST_SECRET>`. Body: one object or an array of up to 500: `{ "event_id": string, "player_id": string, "room_id": string, "captain_code": string, "finished_at": ISO 8601 }`. Responses: `200 { "accepted": n }`, `400` invalid body, `401` wrong or missing secret, `502` store failure, `503` not configured. `event_id` must be unique per finished round; resending it is safe.
+
+`GET /api/game/gate` returns `{ connected, rounds, lastFinished, captains: [{ name, rooms, finishers, returners, maturing }] }`. No player identifiers are returned.

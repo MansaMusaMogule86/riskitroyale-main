@@ -21,3 +21,8 @@ Source and prospect imports are administrator-managed and have no application wr
 Use exact trusted callback URLs, TLS, short JWT lifetimes, Supabase Auth rate limits, approved email delivery, and restricted production administration. Review dependency advisories and local database advisors before production setup. Later adapters need encrypted credential storage, signing and idempotency for event ingestion, spend limits, and audit logging for externally visible actions.
 
 Outreach drafts and destinations are limited to CRM write roles. Row-level security, a composite foreign key, restricted column grants and database transitions enforce workspace scope, review, status and opt-outs. Browser handoff accepts HTTPS profiles and encoded mail links. Audit events record actor and status changes without copying the contact destination or message. The CRM does not perform provider-side delivery.
+
+
+## Game round intake (added 10 December 2026)
+
+The intake endpoint accepts writes only with the shared secret `GAME_INGEST_SECRET`, compared in constant time. The service role key is used only on the server. `game_rounds` has RLS enabled and no grants to client roles. `GET /api/game/gate` is public and exposes aggregate counts per captain code; restore sign-in before treating those numbers as confidential. Player ids should be pseudonymous identifiers, not Telegram handles or contact details.
