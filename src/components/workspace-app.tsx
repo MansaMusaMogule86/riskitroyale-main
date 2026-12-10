@@ -14,6 +14,7 @@ import { navigation, pages } from "@/lib/navigation";
 import { dubaiDay, entrySchema, hasPermission, type Entry, type EntryInput, type Integration, type Kind, type WorkspaceData } from "@/lib/model";
 import { blankOutreach, outreachChange, type OutreachCommand, type OutreachRecord } from "@/lib/outreach";
 import { Dashboard, IntelligencePanel } from "@/features/dashboard";
+import { SprintBoard } from "@/features/sprint";
 import { ExecutionView, Records, Roadmap } from "@/features/execution";
 import { Alerts, Analytics, Copilot, Integrations, Prospects, Settings, Sources, Workforce } from "@/features/registry";
 
@@ -45,6 +46,7 @@ export function WorkspaceApp({ initial, children }: { initial: WorkspaceData; ch
   const [prospects, setProspects] = usePreference(demoPrefix + "prospects", initial.prospects);
   const [outreach, setOutreach] = usePreference(demoPrefix + "outreach", initial.outreach);
   const [integrations, setIntegrations] = usePreference(demoPrefix + "integrations", initial.integrations);
+  const [sprint, setSprint] = usePreference(demoPrefix + "sprint", initial.sprint);
   const [density, setDensity] = usePreference("royal-density", "Comfortable");
   const [contrast, setContrast] = usePreference("royal-contrast", false);
   const [collapsed, setCollapsed] = usePreference("royal-nav-collapsed", false);
@@ -151,6 +153,7 @@ export function WorkspaceApp({ initial, children }: { initial: WorkspaceData; ch
   const display = path === "/command-center" ? <Dashboard data={data} entries={entries} open={open} complete={complete} create={writable("note") ? () => create("note") : undefined} />
     : path === "/daily-briefing" || path === "/focus" ? <ExecutionView key={path} {...controls} focus={path === "/focus"} />
     : path === "/strategy/roadmap" ? <Roadmap milestones={data.milestones} />
+    : path === "/strategy/sprint" ? <SprintBoard sprint={sprint} change={setSprint} />
     : path === "/strategy/missions" ? <Records key={path} {...controls} kind="mission" />
     : path === "/strategy/market-maze" ? <><Records key="opportunities" {...controls} kind="opportunity" /><Records key="decisions" {...controls} kind="decision" /></>
     : path === "/operations/tasks" ? <Records key={path} {...controls} kind="task" />

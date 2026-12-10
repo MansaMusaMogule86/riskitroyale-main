@@ -94,3 +94,23 @@ test("prospect outreach gates the composer and persists contact and opt-out hist
   await expect(page.getByRole("dialog").getByText("Do not contact", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Open email draft" })).toHaveCount(0);
 });
+
+test("launch sprint board logs a result and moves the paid media gate", async ({ page }) => {
+  await page.goto("/strategy/sprint");
+  await expect(page.getByRole("heading", { name: "Launch Sprint" })).toBeVisible();
+  await expect(page.getByText("Duel live")).toBeVisible();
+  await expect(page.getByText("Too early").first()).toBeVisible();
+  await page.getByLabel("Status for day 9").selectOption("Done");
+  await page.getByRole("row", { name: /Recap \+ 2 clips/ }).getByRole("button", { name: "+ Log result" }).click();
+  await page.getByLabel("Result against the review signal").fill("4,100 views, 62 replies");
+  await page.getByRole("button", { name: "Save result" }).click();
+  for (const [label, value] of [["Rooms held", "2"], ["Finishers", "40"], ["Back by day 7", "9"]]) {
+    const fields = page.getByRole("spinbutton", { name: new RegExp("^" + label) });
+    await expect(fields).toHaveCount(2);
+    for (const field of await fields.all()) await field.fill(value);
+  }
+  await expect(page.getByText("Go", { exact: true }).first()).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "4,100 views, 62 replies" })).toBeVisible();
+  await expect(page.getByText("Meets gate")).toHaveCount(2);
+});

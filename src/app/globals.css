@@ -170,7 +170,7 @@ summary::-webkit-details-marker { display: none; }
 .metric-detail .muted-dot { width: 5px; height: 5px; }
 
 .main-panels { display: grid; grid-template-columns: 1.12fr 1fr; gap: 13px; align-items: start; }
-.section-card { overflow: hidden; }
+.section-card { overflow: hidden; min-width: 0; }
 .section-head { display: flex; justify-content: space-between; align-items: center; gap: 9px; padding: 13px 13px; min-height: 53px; border-bottom: 1px solid var(--soft-line); }
 .section-title { display: flex; gap: 7px; align-items: center; min-width: 0; }
 .section-title svg { color: var(--gold); }
@@ -341,6 +341,60 @@ dialog::backdrop { background: #020704bd; backdrop-filter: blur(3px); }
 .mfa-setup p { color: var(--muted); font-size: 12px; margin-block: 5px; }
 .mfa-setup code { overflow-wrap: anywhere; }
 
+/* Launch sprint board */
+.sprint-start { display: grid; gap: 3px; font-size: 11px; color: var(--muted); }
+.sprint-start input { padding: 5px 8px; border-radius: 6px; border: 1px solid var(--line); background: #0d1610; color: var(--text); font-size: 13px; color-scheme: dark; }
+.metric-of { font-size: 15px; color: var(--faint); }
+.sprint-verdict { font-size: 0; display: flex; align-items: center; min-height: 26px; }
+.sprint-verdict .pill { font: 600 13px var(--mono); padding: 5px 9px; }
+.sprint-strip { display: grid; grid-template-columns: repeat(14,minmax(0,1fr)); gap: 5px; list-style: none; padding: 11px 12px; margin: 0; }
+.sprint-strip li { display: grid; gap: 4px; justify-items: center; padding: 7px 2px 6px; border-radius: 6px; border: 1px solid var(--soft-line); background: #0f1812; min-width: 0; }
+.sprint-strip li span { font: 600 13px var(--mono); color: var(--faint); }
+.sprint-strip li small { font-size: 9.5px; color: var(--faint); min-height: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.sprint-strip li.done { background: #142920; border-color: #2b5948; }
+.sprint-strip li.done span, .sprint-strip li.done small { color: #82cfaf; }
+.sprint-strip li.in-progress { background: #282417; border-color: #514727; }
+.sprint-strip li.in-progress span, .sprint-strip li.in-progress small { color: #dfc180; }
+.sprint-strip li.blocked { background: #2b1b1b; border-color: #563637; }
+.sprint-strip li.blocked span, .sprint-strip li.blocked small { color: #ee9a9c; }
+.sprint-strip li.today { box-shadow: 0 0 0 1px var(--gold), 0 0 18px #d9b76a2e; }
+.sprint-quote { color: var(--muted); font-size: 12.5px; line-height: 1.5; font-style: italic; }
+p.sprint-quote { padding: 12px 14px 0; margin: 0; }
+p.sprint-quote span { font-style: normal; color: var(--faint); font-size: 11px; white-space: nowrap; }
+.captain-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; padding: 13px 14px 15px; }
+.captain-card { border: 1px solid var(--soft-line); border-radius: 8px; background: #0f1812; padding: 12px 13px 13px; min-width: 0; }
+.captain-head { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.captain-card input { background: transparent; border: 1px solid transparent; border-radius: 5px; color: var(--text); min-width: 0; }
+.captain-card input:hover, .captain-card input:focus { border-color: var(--line); background: #0d1610; }
+.captain-head input { font-size: 15px; font-weight: 620; padding: 3px 5px; margin-left: -5px; flex: 1; }
+.captain-community { font-size: 12px; color: var(--muted) !important; padding: 2px 5px; margin: 1px 0 0 -5px; width: 100%; }
+.captain-rate { display: flex; align-items: baseline; gap: 8px; margin-top: 11px; }
+.captain-rate strong { font: 450 30px/1 var(--mono); color: #e9eadf; }
+.captain-rate span { font-size: 11.5px; color: var(--faint); }
+.rate-bar { position: relative; height: 8px; border-radius: 4px; background: #1b2720; margin-top: 10px; }
+.rate-bar i { display: block; height: 100%; border-radius: 4px; background: var(--gold); transition: width .25s; }
+.rate-bar i.pass { background: #5fbf99; }
+.rate-bar b { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #e9eadf; border-radius: 1px; }
+.rate-scale { position: relative; display: flex; justify-content: space-between; font: 10px var(--mono); color: var(--faint); margin-top: 6px; }
+.rate-scale span:nth-child(2) { position: absolute; transform: translateX(-50%); color: #c8d1c8; }
+.captain-fields { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; margin-top: 15px; }
+.captain-fields label { display: grid; gap: 4px; font-size: 11px; color: var(--muted); min-width: 0; }
+.captain-fields input { width: 100%; padding: 6px 8px; border-color: var(--line); background: #0d1610; font: 14px var(--mono); }
+.captain-fields small { font-size: 10px; color: var(--faint); }
+.captain-fields small.ok { color: #82cfaf; }
+.sprint-table { min-width: 860px; }
+.sprint-table td { vertical-align: top; }
+.sprint-table td:first-child, .sprint-table td.mono { white-space: nowrap; }
+.sprint-table td small { display: block; color: var(--faint); font-size: 11px; line-height: 1.35; margin-top: 3px; }
+.sprint-table td strong { color: var(--text); font-weight: 560; }
+.sprint-table .sprint-day { min-width: 0; font-size: 13px; }
+.sprint-table .sprint-review { display: flex; gap: 5px; align-items: flex-start; color: #d6c18b; margin-top: 6px; }
+.sprint-table .sprint-review svg { flex: none; margin-top: 2px; }
+.sprint-table select { min-width: 118px; }
+.sprint-table tr.sprint-today td { background: #1a2118; }
+.sprint-table tr.sprint-today td:first-child { box-shadow: inset 2px 0 0 var(--gold); }
+.sprint-result { white-space: normal; text-align: left; line-height: 1.35; max-width: 210px; }
+
 @media (min-width: 1500px) {
   :root { --sidebar-width: 241px; --insights-width: 290px; }
   .main-content { padding: 36px 34px 20px; }
@@ -431,3 +485,7 @@ dialog::backdrop { background: #020704bd; backdrop-filter: blur(3px); }
 .integration-setup { margin-bottom: 14px; color: var(--muted); font-size: 13px; }
 .integration-setup ol { list-style: decimal; padding-left: 18px; display: grid; gap: 6px; }
 .integration-setup .text-link { margin-top: 7px; }
+@media (max-width: 850px) {
+  .captain-grid { grid-template-columns: 1fr; }
+  .sprint-strip { grid-template-columns: repeat(7,minmax(0,1fr)); }
+}

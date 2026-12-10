@@ -1,5 +1,5 @@
 import { Activity, AudioLines, BookOpen, Bot, Calendar, CircleDot, Crosshair, GitFork, LayoutGrid,
-  Link2, ListTodo, Settings2, Sparkles, Target, UsersRound, Waypoints } from "lucide-react";
+  Link2, ListTodo, Settings2, Sparkles, Rocket, Target, UsersRound, Waypoints } from "lucide-react";
 
 export const navigation = [
   { label: "Command", items: [
@@ -9,6 +9,7 @@ export const navigation = [
   ] },
   { label: "Growth", items: [
     { path: "/strategy/roadmap", label: "Strategy Roadmap", icon: Waypoints },
+    { path: "/strategy/sprint", label: "Launch Sprint", icon: Rocket },
     { path: "/strategy/missions", label: "Missions", icon: Target },
     { path: "/strategy/market-maze", label: "Market Maze", icon: GitFork },
     { path: "/operations/tasks", label: "Task Management", icon: ListTodo },

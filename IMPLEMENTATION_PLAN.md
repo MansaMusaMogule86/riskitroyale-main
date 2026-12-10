@@ -16,3 +16,5 @@ Phase 1 depends on the original PDFs for strategy verification. The first screen
 The CRM now supports the first-contact workflow. Follow-up history, mailbox sync and provider-mediated delivery remain in Phase 5.
 
 Sign-in was removed on 10 December 2026 at the owner's request, so the running build is an open fixture demonstration. Restoring Supabase Auth, RLS-backed persistence and server actions from git history is now a prerequisite for the persistence and approval acceptance in Phases 1 to 7.
+
+The Launch Sprint board was added on 10 December 2026 with the Execution Appendix A2 and A3 rows and a manually entered day-14 gate. Replacing the manual captain numbers with server-confirmed finishers and D7 returners depends on the game telemetry integration.

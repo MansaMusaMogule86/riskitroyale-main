@@ -1,5 +1,14 @@
 # Progress
 
+## 10 December 2026 · Launch Sprint board
+
+- Added `/strategy/sprint` (Growth navigation). The 14 rows are transcribed from the Execution Appendix, pages A2 and A3: day, owner, target, asset, call to action, planned external cost and review signal. Each table cites its page and quotes the page's closing rule.
+- Each day has an editable status, actual spend and a result logged against the review signal. Two captain panels take rooms held, confirmed finishers and day-7 returners, and compute the A3 gate (two captains, two rooms each, at least 20% D7 return) as Go, No-go, Too early or Awaiting data. Spend is shown against the planned ~$600 and the $3,000 pilot cap from page A13.
+- "Plan review" lines on days 8, 11, 12, 13 and 14 are this workspace's notes, labelled as such and kept separate from the source text. The day-8 cost stays $250 as written; the note records that page A10 budgets two host fees.
+- Results, spend and captain numbers are sample data, labelled on the page and stored in the visitor's browser. No game telemetry is connected.
+- Source status: the rows were read from PDFs the owner supplied in conversation. The PDFs are not in the repository and the Source Library still lists both as "Awaiting PDF"; the existing provisional milestones on Strategy Roadmap are unchanged.
+- Verified: typecheck, 20 unit and database tests, production build, six fixture browser tests (one new, covering result logging, gate change and reload persistence), and desktop and 390px screenshots. Run on Node 22, below the declared Node 24 engine.
+
 ## 10 December 2026 · Sign-in removed
 
 - Removed sign-in at the owner's request. Deleted the login, recovery, password update, MFA, access and auth callback routes, `src/proxy.ts`, all of `src/server` (server actions, Supabase clients, workspace loader), the live authentication browser test and the two Supabase packages.

@@ -1,3 +1,4 @@
+import { sampleSprint } from "./sprint";
 import { initialProspects, sourceCatalog, sprint } from "./catalog";
 import { blankEntry, dubaiDay, type Entry, type EntryInput, type WorkspaceData } from "./model";
 
@@ -26,6 +27,6 @@ const entries = [...missions,
 
 export function developmentData(): WorkspaceData {
   return { current: demoWorkspace, workspaces: [demoWorkspace], email: "Operator",
-    entries, prospects: initialProspects, outreach: [], sources: sourceCatalog, integrations: [],
+    entries, prospects: initialProspects, outreach: [], sources: sourceCatalog, integrations: [], sprint: sampleSprint(dubaiDay()),
     milestones: sprint.map((title, index) => ({ id: title, horizon: 14, day: index + 1, title, verification: "Provisional" })) };
 }

@@ -1,3 +1,4 @@
+import type { SprintState } from "./sprint";
 import type { OutreachRecord } from "./outreach";
 import { z } from "zod";
 
@@ -70,6 +71,7 @@ export type WorkspaceData = {
   outreach: OutreachRecord[];
   sources: Source[];
   integrations: Integration[];
+  sprint: SprintState;
   milestones: Milestone[];
 };
 
