@@ -1,5 +1,13 @@
 # Progress
 
+## 10 December 2026 · Repository layout and status correction
+
+- Moved the application from the nested `riskitroyale-main/` folder to the repository root. GitHub only reads `.github/workflows` at the root, so the application checks workflow never ran from the nested path. No file contents changed in the move.
+- Re-verified from the new root: frozen-lockfile install, typecheck, 15 unit and database tests, the production build and five fixture browser tests passed. The run used Node 22, below the declared Node 24 engine; CI uses Node 24.
+- Deployment status: a Vercel deployment is reachable at `riskitroyale-main.vercel.app`. An unauthenticated check showed `/` redirecting to `/login` with no-store, noindex, frame-deny and HSTS headers. Sign-in, recovery, TOTP and the hosted Supabase connection are unverified. This supersedes the earlier "No production deployment occurred" note below.
+- The Vercel project must build from the repository root after this change. If its Root Directory setting is `riskitroyale-main`, clear it when this branch is merged.
+- Source material: one PDF, "Riskit Royale × Fatbanker: The Global Growth Plan" (26 pages, dated 20 November 2026), was supplied and reviewed in conversation. It is not imported. Whether it is one of the two original strategy PDFs is unconfirmed, so the seeded milestones, prospects and citations stay provisional and unverified.
+
 ## 29 November 2026 · Local run and verification pass
 
 - Installed the frozen lockfile with pnpm 11.25.0 on Node 26 and ran the full check suite from a clean `node_modules`: typecheck, 15 unit and database tests, the production build and five fixture browser tests all passed.

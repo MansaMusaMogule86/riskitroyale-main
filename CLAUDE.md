@@ -35,4 +35,4 @@ CI (`.github/workflows/checks.yml`) runs typecheck → test → build → e2e (d
 
 ## Project docs
 
-Keep PROJECT_SPEC.md, IMPLEMENTATION_PLAN.md and PROGRESS.md current (per AGENTS.md). DATA_DICTIONARY.md, API_CONTRACTS.md, INTEGRATIONS.md and DECISIONS.md cover schema, actions, provider setup and rationale. The two original strategy PDFs have not been supplied yet. Seeded prospects and milestones are marked provisional or unverified; keep those labels.
+Keep PROJECT_SPEC.md, IMPLEMENTATION_PLAN.md and PROGRESS.md current (per AGENTS.md). DATA_DICTIONARY.md, API_CONTRACTS.md, INTEGRATIONS.md and DECISIONS.md cover schema, actions, provider setup and rationale. The two original strategy PDFs are not imported; one growth plan PDF was supplied on 10 December 2026 and its match to the originals is unconfirmed (see PROGRESS.md). Seeded prospects and milestones are marked provisional or unverified; keep those labels.
